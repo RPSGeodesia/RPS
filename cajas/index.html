@@ -156,7 +156,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
     <label class="disconly">Ø disco<input type="number" id="discD" step="0.5" min="5"></label>
     <label class="lipon">Holgura tapa<input type="number" id="gapLid" step="0.05" min="0"></label>
   </fieldset>
-  <fieldset class="notfold">
+  <fieldset>
     <legend>Apilable</legend>
     <label class="chk"><input type="checkbox" id="stack"> Caja apilable (taco bajo el fondo)</label>
     <label class="stackon">Capas del taco<input type="number" id="stackLayers" step="1" min="1" max="4"></label>
@@ -573,7 +573,10 @@ function buildFold(W_,D_,H_){
   for(const left of [true,false])for(const back of [false,true]){const fa=flapA(left);
     disp.push({loops:[flapL],world:(u,v,w)=>{const q=fa(u,v,w);return back?wallB(q[0],q[1],q[2]):wallF(q[0],q[1],q[2]);},exp:[left?-1:1,back?1:-1,0]});}
   const P=[{id:'flat',name:'Caja plegada',loops:[o],folds,ov:[],A:W+2*H,B:D+2*H,display:disp,metal:true}];
-  return {pieces:P,W,D,H,Hw:H,inner:[W-2*t,D-2*t,H-t],warn,center:[W/2,D/2,H/2],fold:true};}
+  const sg=S.stackGap,sw=W-2*t-2*sg,sd=D-2*t-2*sg;
+  stackPlates(P,()=>({loop:rectLoop(0,0,sw,sd),w:sw,h:sd}),-t,t+sg);
+  for(const p of P)if(p.stackPlate){p.metal=true;p.name=p.name.replace('Taco apilado','Taco de apilado (pegar bajo la base)');}
+  return {pieces:P,W,D,H:H+(S.stack?S.stackLayers*t:0),Hw:H,inner:[W-2*t,D-2*t,H-t],warn,center:[W/2,D/2,H/2],fold:true,stackDepth:S.stack?S.stackLayers*t:0};}
 
 /* ================= modelo ================= */
 function buildModel(){
@@ -765,7 +768,7 @@ function saveHist(h){try{localStorage.setItem(HKEY,JSON.stringify(h));return tru
 function withState(snap,fn){const keepS=S,keepJ=J,keepV=Object.assign({},VIEW);S=Object.assign({},DEF,snap);VIEW.open=0;VIEW.explode=0;
   try{return fn();}finally{S=keepS;J=keepJ;Object.assign(VIEW,keepV);}}
 function summary(s,m){const f=x=>(Math.round(x*10)/10).toString().replace('.',',');
-  return `${MODENAME[s.mode]} · ${f(m.W)}×${f(m.D)}×${f(m.H)} mm ext. · ${String(s.t).replace('.',',')} mm · ${s.machine==='cnc'?'CNC':'Láser'}`+(s.mode!=='fold'?` · ${LIDNAME[s.lid]||''}`:'')+(s.stack&&s.mode!=='fold'?' · apilable':'');}
+  return `${MODENAME[s.mode]} · ${f(m.W)}×${f(m.D)}×${f(m.H)} mm ext. · ${String(s.t).replace('.',',')} mm · ${s.machine==='cnc'?'CNC':'Láser'}`+(s.mode!=='fold'?` · ${LIDNAME[s.lid]||''}`:'')+(s.stack?' · apilable':'');}
 function defaultName(){const m=MODEL,f=x=>Math.round(x);return `${MODENAME[S.mode]} ${f(m.inner[0])}×${f(m.inner[1])}×${f(m.inner[2])} · ${String(S.t).replace('.',',')} mm`;}
 function renderHist(){
   const grid=document.getElementById('histGrid');const h=loadHist();grid.textContent='';
@@ -823,7 +826,7 @@ function syncUI(){
   const R=S.mode==='rect',F=S.mode==='flex',P=S.mode==='fold',hinge=R&&(S.lid==='disco'||S.lid==='pivote');
   show('.flexonly',F);show('.rectonly',R);show('.foldonly',P);show('.notfold',!P);
   show('.hingeonly',hinge);show('.disconly',R&&S.lid==='disco');
-  show('.lipon',!P&&S.lid==='calzada');show('.feeton',R&&S.feet&&!S.stack);show('.stackon',!P&&S.stack);
+  show('.lipon',!P&&S.lid==='calzada');show('.feeton',R&&S.feet&&!S.stack);show('.stackon',S.stack);
   show('.cncon',S.machine==='cnc');show('.laseron',S.machine!=='cnc');
   document.getElementById('modeNote').textContent=R?'Caja con finger joints. Para Endurolac, terciado o madera en CNC.':F?'Esquinas curvas con bisagra flexible (living hinge). Para láser.':'Una sola pieza que se pliega con ranura en V. Para aluminio compuesto en CNC router.';
   document.getElementById('openLbl').textContent=P?'Desplegar':'Abrir tapa';

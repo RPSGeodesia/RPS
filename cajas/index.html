@@ -1,46 +1,37 @@
 <title>Taller de Cajas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: mesa de taller — tablero de ajustes a la izquierda, plano de trabajo a la derecha */
+/* Layout: mesa de taller oscura — ajustes a la izquierda, la caja iluminada al centro */
 :root{
-  --bg:#E6E4DC; --panel:#F2F1EB; --ink:#25231E; --muted:#6B675C; --line:#C9C5B7;
-  --accent:#2F6457; --accent-ink:#F2F1EB; --wood:#CDA673; --wood-dark:#9C7442; --tab:#2F6457;
-  --metal:#B9BEC2; --metal-dark:#7D858B;
-  --warn:#8A3B1E; --sheet:#F7F5EE;
-  --f-display:"IM Fell English SC", "Garamond", Georgia, serif;
-  --f-body:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --bg:#131518; --panel:#1C1F23; --ink:#ECE9E2; --muted:#9BA0A6; --line:#30353B;
+  --accent:#7CC2B0; --accent-ink:#0F1A17; --wood:#D2A86E; --wood-dark:#8A6233; --tab:#7CC2B0;
+  --metal:#C3C8CC; --metal-dark:#79828A; --warn:#F0A070; --sheet:#1A1D21;
+  --stage-hi:#2E343B; --stage-lo:#0E1012;
+  --f-display:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#171613; --panel:#201F1B; --ink:#E8E3D6; --muted:#A39D8D; --line:#3A3830;
-  --accent:#7DB3A3; --accent-ink:#14201C; --wood:#A57F4E; --wood-dark:#6E5331; --tab:#7DB3A3;
-  --metal:#8E959A; --metal-dark:#5C6367;
-  --warn:#E09271; --sheet:#262520; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#171613; --panel:#201F1B; --ink:#E8E3D6; --muted:#A39D8D; --line:#3A3830;
-  --accent:#7DB3A3; --accent-ink:#14201C; --wood:#A57F4E; --wood-dark:#6E5331; --tab:#7DB3A3;
-  --metal:#8E959A; --metal-dark:#5C6367;
-  --warn:#E09271; --sheet:#262520; color-scheme:dark}
 html,body{min-height:100%}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;margin:0;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
-h1{font-family:var(--f-display);font-weight:400;font-size:30px;margin:0;letter-spacing:.02em}
+h1{font-family:var(--f-display);font-weight:700;font-size:26px;margin:0;letter-spacing:-.015em}
 header p{margin:0;color:var(--muted)}
 .app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}main{order:-1}}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 14px 14px;display:flex;flex-direction:column}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;min-width:0}
 fieldset:first-child{border-top:0}
-legend{font-family:var(--f-display);font-size:18px;padding:0;margin-bottom:2px;float:left;grid-column:1/-1}
+legend{font-family:var(--f-display);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);padding:0;margin-bottom:2px;float:left;grid-column:1/-1}
 label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);min-width:0}
 label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;grid-column:1/-1}
 .full{grid-column:1/-1}
 .note{grid-column:1/-1;font-size:13px;color:var(--muted);margin:0}
-input[type=number],input[type=text],select{font-family:var(--f-mono);font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 7px;width:100%;box-sizing:border-box}
+input[type=number],input[type=text],select{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 7px;width:100%;box-sizing:border-box}
 input[type=text]{font-family:var(--f-body)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;grid-column:1/-1}
@@ -65,7 +56,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
 .zoom button+button{border-left:1px solid var(--line)}
 .zoom button:hover{background:var(--bg)}
 .stage{position:relative;height:min(62vh,560px);min-height:320px;overflow:hidden;border-radius:4px;background:
-  radial-gradient(ellipse at 50% 40%, var(--sheet), var(--bg));cursor:grab;touch-action:none;user-select:none}
+  radial-gradient(ellipse at 50% 38%, var(--stage-hi), var(--stage-lo));cursor:grab;touch-action:none;user-select:none}
 .stage:active{cursor:grabbing}
 .rig{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .face{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;backface-visibility:visible}
@@ -91,14 +82,14 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+.sw{border:1px solid var(--muted);box-sizing:border-box;display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
 .savebar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
 .savebar label{flex:1 1 220px}
 .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.card .mock{position:relative;height:170px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%, var(--sheet), var(--bg));border-bottom:1px solid var(--line)}
+.card .mock{position:relative;height:170px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%, var(--stage-hi), var(--stage-lo));border-bottom:1px solid var(--line)}
 .card .body{padding:9px 11px 11px;display:flex;flex-direction:column;gap:6px}
-.card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:18px;line-height:1.15;overflow-wrap:anywhere}
+.card h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
 .card .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .card .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .card .acts select{width:auto;padding:2px 4px;font-size:13px}
@@ -261,7 +252,7 @@ try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('tallerCajas')||'{}')
 if(!S.ov)S.ov={};
 function save(){try{localStorage.setItem('tallerCajas',JSON.stringify(S));}catch(e){}}
 
-const LIDS={rect:[['disco','Bisagra de disco embutido'],['pivote','Bisagra de pivote simple'],['calzada','Tapa calzada (suelta)'],['closed','Cerrada (todas las caras)'],['open','Sin tapa']],
+const LIDS={rect:[['disco','Bisagra de disco embutido'],['pivote','Bisagra de pivote simple'],['calzada','Tapa calzada (suelta)'],['corredera','Tapa de corredera'],['closed','Cerrada (todas las caras)'],['open','Sin tapa']],
             flex:[['calzada','Tapa calzada (suelta)'],['closed','Cerrada (todas las caras)'],['open','Sin tapa']],
             fold:[['open','Sin tapa']]};
 const LIDNAME=Object.fromEntries([...LIDS.rect,...LIDS.flex]);
@@ -354,7 +345,7 @@ function makeJoint(id,name,s0,s1){const L=s1-s0,o=S.ov[id]||{};const n=Math.max(
   const p=(o.p&&o.p.length===n)?o.p.slice():defPat(n,o.inv);const b=[];for(let i=0;i<=n;i++)b.push(s0+L*i/n);
   return J[id]={id,name,s0,s1,n,p,b,custom:!!o.n||!!o.p||!!o.inv,inv:!!o.inv};}
 function idxAt(j,s){return clamp(Math.floor((s-j.s0)/(j.s1-j.s0)*j.n),0,j.n-1);}
-function owns(side,s){const a=side.j.p[idxAt(side.j,s)];return side.A?a:!a;}
+function owns(side,s){const j=side.j;if(s<j.s0-1e-6||s>j.s1+1e-6)return side.rest??true;const a=j.p[idxAt(j,s)];return side.A?a:!a;}
 
 /* ================= piezas rectas ================= */
 function rectPanel(o){
@@ -411,14 +402,14 @@ function stackPlates(P,shapeFn,zTop,inset){
 function buildRect(W_,D_,H_){
   const t=S.t,lid=S.lid,warn=[];
   let feet=S.feet;if(S.stack&&feet){feet=false;warn.push('Con caja apilable no se usan patitas: el taco ocupa su lugar.');}
-  const hasTop=lid==='closed',hinge=(lid==='disco'||lid==='pivote');
+  const hasTop=lid==='closed',hinge=(lid==='disco'||lid==='pivote'),slide=lid==='corredera';
   const fH=feet?S.footH:0;
   let W,D,Hw;
-  if(S.dim==='int'){W=W_+2*t;D=D_+2*t;Hw=fH+t+H_+(hasTop?t:0);}else{W=W_;D=D_;Hw=H_;}
+  if(S.dim==='int'){W=W_+2*t;D=D_+2*t;Hw=fH+t+H_+(hasTop||slide?t:0);}else{W=W_;D=D_;Hw=H_;}
   const zb=fH;
   makeJoint('b-front','Fondo · Frente',t,W-t);makeJoint('b-back','Fondo · Atrás',t,W-t);
   makeJoint('b-left','Fondo · Costado izq.',t,D-t);makeJoint('b-right','Fondo · Costado der.',t,D-t);
-  const v0=feet?0:t,v1=hasTop?Hw-t:Hw;
+  const v0=feet?0:t,v1=(hasTop||slide)?Hw-t:Hw;
   makeJoint('v-fl','Esquina frente-izq.',v0,v1);makeJoint('v-fr','Esquina frente-der.',v0,v1);
   makeJoint('v-bl','Esquina atrás-izq.',v0,v1);makeJoint('v-br','Esquina atrás-der.',v0,v1);
   if(hasTop){makeJoint('t-front','Tapa · Frente',t,W-t);makeJoint('t-back','Tapa · Atrás',t,W-t);
@@ -432,8 +423,9 @@ function buildRect(W_,D_,H_){
     sides:{v0:S_('t-front',1),v1:S_('t-back',1),u0:S_('t-left',1),u1:S_('t-right',1)},
     world:(u,v,w)=>[u,v,Hw-t+w],exp:[0,0,1]}));
   const wall=(id,name,A,bj,tj,lj,rj,isFB,world,exp)=>{
-    const sides={v0:feet?null:S_(bj,0),v1:hasTop?S_(tj,0):null,u0:S_(lj,isFB?1:0),u1:S_(rj,isFB?1:0)};
-    return rectPanel({id,name,A,B:Hw,corner:isFB,sides,band:feet?{v:fH,j:J[bj],A:0}:null,world,exp,wall:true});};
+    const rest=!(slide&&id==='back'),B=(slide&&id==='front')?Hw-t:Hw;
+    const sides={v0:feet?null:S_(bj,0),v1:hasTop?S_(tj,0):null,u0:Object.assign(S_(lj,isFB?1:0),{rest}),u1:Object.assign(S_(rj,isFB?1:0),{rest})};
+    return rectPanel({id,name,A,B,corner:isFB,sides,band:feet?{v:fH,j:J[bj],A:0}:null,world,exp,wall:true});};
   P.push(wall('front','Frente',W,'b-front','t-front','v-fl','v-fr',1,(u,v,w)=>[u,w,v],[0,-1,0]));
   P.push(wall('back','Atrás',W,'b-back','t-back','v-bl','v-br',1,(u,v,w)=>[u,D-t+w,v],[0,1,0]));
   P.push(wall('left','Costado izq.',D,'b-left','t-left','v-fl','v-bl',0,(u,v,w)=>[w,u,v],[-1,0,0]));
@@ -458,7 +450,7 @@ function buildRect(W_,D_,H_){
     const lidL=[[0,0],[W,0],[W,ny0],[W-t,ny0],[W-t,cy-s/2],[W+0.25,cy-s/2],[W+0.25,cy+s/2],[W-t,cy+s/2],[W-t,L],
       [t,L],[t,cy+s/2],[-0.25,cy+s/2],[-0.25,cy-s/2],[t,cy-s/2],[t,ny0],[0,ny0]];
     const rot=(p,ang)=>{const dy=p[1]-cy,dz=p[2]-cz,c=Math.cos(ang),sn=Math.sin(ang);return [p[0],cy+dy*c+dz*sn,cz-dy*sn+dz*c];};
-    P.push({id:'lid',name:'Tapa',loops:[lidL],ov:[],A:W,B:L,world:(u,v,w)=>rot([u,v,Hw+w],-VIEW.open*Math.PI*0.55),exp:[0,0,1],lidPart:true});
+    P.push({id:'lid',name:'Tapa',loops:[lidL],ov:[],A:W,B:L,world:(u,v,w)=>rot([u,v,Hw+w],VIEW.open*Math.PI*0.55),exp:[0,0,1],lidPart:true});
     if(lid==='disco'){const R=S.discD/2,q=(s+0.4)/2;
       const disc=()=>[circleLoop(R,R,R,false),[[R-q,R-q],[R-q,R+q],[R+q,R+q],[R+q,R-q]]];
       P.push({id:'disc1',name:'Disco',loops:disc(),ov:[],A:2*R,B:2*R,world:(u,v,w)=>[w,cy+u-R,cz+v-R],exp:[-1,0,0],lidPart:true});
@@ -468,10 +460,18 @@ function buildRect(W_,D_,H_){
     const lw=W-2*t-2*g,ld=D-2*t-2*g;
     P.push({id:'lid',name:'Tapa',loops:[rectLoop(0,0,W,D)],ov:[],A:W,B:D,world:(u,v,w)=>[u,v,Hw+w+VIEW.open*Hw*0.7],exp:[0,0,1],lidPart:true});
     P.push({id:'lip',name:'Ceja de tapa',loops:[rectLoop(0,0,lw,ld)],ov:[],A:lw,B:ld,world:(u,v,w)=>[u+t+g,v+t+g,Hw-t+w+VIEW.open*Hw*0.7],exp:[0,0,1],lidPart:true});}
+  if(slide){const g=S.gapLid,r=Math.max(4,t+1),lw=W-2*t-2*g,ll=D-t-g,mv=()=>VIEW.open*D*0.75;
+    const lidLoops=[rectLoop(0,0,lw,ll)];if(lw>34&&ll>24)lidLoops.push(rrect(lw/2-12,6,24,7,3.5).reverse());
+    P.push({id:'lid',name:'Tapa corredera',loops:lidLoops,ov:[],A:lw,B:ll,world:(u,v,w)=>[u+t+g,v-mv(),Hw-t+w],exp:[0,0,1],lidPart:true});
+    P.push({id:'railTL',name:'Riel superior',loops:[rectLoop(0,0,D,t+r)],ov:[],A:D,B:t+r,world:(u,v,w)=>[v,u,Hw+w],exp:[-1,0,1],lidPart:true});
+    P.push({id:'railTR',name:'Riel superior',loops:[rectLoop(0,0,D,t+r)],ov:[],A:D,B:t+r,world:(u,v,w)=>[W-v,u,Hw+w],exp:[1,0,1],lidPart:true});
+    P.push({id:'railBL',name:'Riel inferior',loops:[rectLoop(0,0,D-2*t,r)],ov:[],A:D-2*t,B:r,world:(u,v,w)=>[t+v,t+u,Hw-2*t+w],exp:[-1,0,0]});
+    P.push({id:'railBR',name:'Riel inferior',loops:[rectLoop(0,0,D-2*t,r)],ov:[],A:D-2*t,B:r,world:(u,v,w)=>[W-t-v,t+u,Hw-2*t+w],exp:[1,0,0]});
+    if(r>=lw/2-5)warn.push('La caja es muy angosta para la tapa de corredera.');}
   const sg=S.stackGap;stackPlates(P,()=>({loop:rectLoop(0,0,W-2*t-2*sg,D-2*t-2*sg),w:W-2*t-2*sg,h:D-2*t-2*sg}),zb,t+sg);
   if(S.stack&&(hinge||lid==='closed'))warn.push('Para apilar conviene "Sin tapa" o "Tapa calzada": la caja de arriba hace de tapa.');
-  const intH=Hw-fH-t-(hasTop?t:0);
-  return {pieces:P,W,D,H:Hw+(hinge||lid==='calzada'?t:0)+(S.stack?S.stackLayers*t:0),Hw,inner:[W-2*t,D-2*t,intH],warn,center:[W/2,D/2,Hw/2],stackDepth:S.stack?S.stackLayers*t:0};}
+  const intH=Hw-fH-t-(hasTop||slide?t:0);
+  return {pieces:P,W,D,H:Hw+(hinge||lid==='calzada'||slide?t:0)+(S.stack?S.stackLayers*t:0),Hw,inner:[W-2*t,D-2*t,intH],warn,center:[W/2,D/2,Hw/2],stackDepth:S.stack?S.stackLayers*t:0};}
 
 /* ================= caja flexible ================= */
 function buildFlex(W_,D_,H_){
@@ -660,8 +660,8 @@ function nest(){
 function sheetSVG(sheet,SW,SH,forFile){
   const fy=p=>[p[0],SH-p[1]];let body='';
   for(const it of sheet){const tf=p=>fy(it.tf(p));
-    body+=`<path d="${pathD(it.kf.loops,tf)}" ${forFile?'fill="none"':`style="fill:var(${it.pc.metal?'--metal':'--wood'})"`} fill-opacity="${forFile?1:0.4}" fill-rule="evenodd" stroke="#000" stroke-width="${forFile?0.1:0.4}"/>`;
-    if(it.kf.cuts.length)body+=`<path d="${lineD(it.kf.cuts,tf)}" fill="none" stroke="#000" stroke-width="${forFile?0.1:0.25}"/>`;
+    body+=`<path d="${pathD(it.kf.loops,tf)}" ${forFile?'fill="none"':`style="fill:var(${it.pc.metal?'--metal':'--wood'});stroke:var(--ink)"`} fill-opacity="${forFile?1:0.4}" fill-rule="evenodd" ${forFile?'stroke="#000"':''} stroke-width="${forFile?0.1:0.4}"/>`;
+    if(it.kf.cuts.length)body+=`<path d="${lineD(it.kf.cuts,tf)}" fill="none" ${forFile?'stroke="#000"':'style="stroke:var(--ink)"'} stroke-width="${forFile?0.1:0.25}"/>`;
     if(it.kf.folds.length)body+=`<path d="${lineD(it.kf.folds,tf)}" fill="none" stroke="#0000FF" stroke-width="${forFile?0.1:0.6}" ${forFile?'':'stroke-dasharray="6 3"'}/>`;
     if(forFile?S.labels:true){const c=fy([it.x+it.w/2,it.y+it.h/2]);const fs=Math.max(4,Math.min(10,it.h*0.25,it.w/(it.pc.name.length*0.6)));
       body+=`<text x="${c[0].toFixed(2)}" y="${(c[1]+fs*0.35).toFixed(2)}" font-family="Arial, sans-serif" font-size="${fs.toFixed(1)}" text-anchor="middle" ${forFile?'fill="#FF0000"':'style="fill:var(--warn)"'}>${it.pc.name}</text>`;}}
@@ -711,7 +711,7 @@ function renderEditor(){
   for(const p of all){const b=bbox(p.loops),w=b[2]-b[0],h=b[3]-b[1],lw=Math.max(w,p.name.length*5);
     if(x>0&&x+lw>rowW){x=0;y+=rowH+gap+top;rowH=0;}
     const ox=x-b[0],oy=y+top+b[3];const tf=q=>[ox+q[0],oy-q[1]];
-    body+=`<text x="${x}" y="${y+top-4}" font-family="Alegreya Sans, sans-serif" font-size="9" style="fill:var(--muted)">${p.name}</text>`;
+    body+=`<text x="${x}" y="${y+top-4}" font-family="Inter, sans-serif" font-size="9" style="fill:var(--muted)">${p.name}</text>`;
     body+=`<path d="${pathD(p.loops,tf)}" fill-opacity=".55" fill-rule="evenodd" stroke-width=".35" style="fill:var(${p.metal?'--metal':'--wood'});stroke:var(--ink)"/>`;
     if(p.cuts)body+=`<path d="${lineD(p.cuts,tf)}" style="stroke:var(--ink)" stroke-width=".15" fill="none"/>`;
     if(p.folds)body+=`<path d="${lineD(p.folds,tf)}" stroke="#2050C0" stroke-width=".5" stroke-dasharray="4 2" fill="none"/>`;
@@ -752,7 +752,7 @@ function renderSheet(){
   svg.setAttribute('viewBox',`-2 -2 ${SW+4} ${TH+4}`);svg.style.width=(100*ZOOM2.sh)+'%';svg.style.minWidth=(640*ZOOM2.sh)+'px';svg.innerHTML=body;
   let usedH=0;for(const it of sheets[sheets.length-1])usedH=Math.max(usedH,SH-it.y);
   document.getElementById('sheetInfo').textContent=`${sheets.flat().length} pieza${sheets.flat().length>1?'s':''} en ${sheets.length} plancha${sheets.length>1?'s':''} de ${SW}×${SH} mm · usan ${usedH.toFixed(0)} mm de alto en la última`+(bad.length?` · no caben: ${bad.join(', ')}`:'');
-  const lg=['<span><i class="sw" style="background:#000"></i>Corte (negro)</span>'];
+  const lg=['<span><i class="sw" style="background:#000"></i>Corte (negro en el archivo)</span>'];
   if(MODEL.pieces.some(p=>p.folds))lg.push('<span><i class="sw" style="background:#0000FF"></i>Ranura en V para plegar (azul)</span>');
   lg.push('<span><i class="sw" style="background:#d22"></i>Grabado (rojo)</span>');
   lg.push(S.machine==='cnc'?`<span>Sin kerf: la compensación de la fresa la haces en el programa CAM (Aspire)</span>`:`<span>Kerf de ${S.kerf} mm por lado ya aplicado</span>`);
@@ -827,7 +827,7 @@ function syncUI(){
   show('.cncon',S.machine==='cnc');show('.laseron',S.machine!=='cnc');
   document.getElementById('modeNote').textContent=R?'Caja con finger joints. Para Endurolac, terciado o madera en CNC.':F?'Esquinas curvas con bisagra flexible (living hinge). Para láser.':'Una sola pieza que se pliega con ranura en V. Para aluminio compuesto en CNC router.';
   document.getElementById('openLbl').textContent=P?'Desplegar':'Abrir tapa';
-  document.getElementById('open').disabled=!(P||hinge||S.lid==='calzada');}
+  document.getElementById('open').disabled=!(P||hinge||S.lid==='calzada'||S.lid==='corredera');}
 document.getElementById('controls').addEventListener('input',e=>{const el=e.target;if(!el.id)return;
   if(NUMS.includes(el.id)){const v=parseFloat(el.value);if(!isFinite(v))return;S[el.id]=v;}
   else if(CHKS.includes(el.id))S[el.id]=el.checked;

@@ -191,9 +191,9 @@
 
     .a4 {
       width: 210mm;
-      height: 297mm;
+      height: auto;
       min-height: 297mm;
-      max-height: 297mm;
+      max-height: none;
       background: white;
       color: #1e293b;
       padding: 16mm 14mm;
@@ -204,6 +204,11 @@
       font-family: Arial, sans-serif;
       box-sizing: border-box;
       transform-origin: top left;
+    }
+
+    /* Ningún bloque se comprime: si el texto no cabe, la hoja crece en vez de esconderlo. */
+    .a4 > * {
+      flex-shrink: 0;
     }
 
     .pdf-header {
@@ -515,6 +520,7 @@
         </div>
 
         <button class="btn green" onclick="saveAndSend()">Guardar y enviar PDF</button>
+        <button class="btn small" style="background:#374151;color:white" onclick="newQuote()">➕ Nueva cotización</button>
       </div>
 
       <div id="previewBox">
@@ -574,7 +580,7 @@
     // No toca cotizaciones cargadas desde historial/edición.
     const refEl = document.getElementById('q-ref');
     let isEditingQuote = false;
-    try { isEditingQuote = !!editingId; } catch(e) { isEditingQuote = false; }
+    try { isEditingQuote = !!editingId || savingQuote; } catch(e) { isEditingQuote = false; }
 
     if (refEl && !isEditingQuote && (!refEl.value || /^AER-\d+$/.test(refEl.value))) {
       refEl.value = 'AER-' + window.nextFolio;
@@ -611,7 +617,7 @@
 
   const DEFAULT_SERVICE_DESC = `Junto con saludar, por medio de la presente se cotiza el servicio de levantamiento topográfico georreferenciado para terreno de aproximadamente 5.000 m², ubicado en sector por definir, considerando trabajos de terreno, procesamiento de información técnica y entrega de antecedentes conforme al alcance indicado.`;
 
-  const DEFAULT_ITEM_TEXT = `Levantamiento topográfico georreferenciado de todos los elementos relevantes del terreno mediante sistema GNSS de alta precisión, considerando bordes de calzada, líneas de cierre, líneas de edificación, líneas prediales, postes, cámaras y demás elementos existentes en terreno.\n\nSe considera además postproceso de datos crudos GNSS (GPS) para obtención de coordenadas UTM Datum SIRGAS (WGS84) Huso 19 Sur, vinculadas a punto de control SIRGAS-IGM.\n\nIncluye planificación de vuelo dron, captura aerofotogramétrica and postproceso de información técnica.\n\nEntregables:\n• Plano topográfico\n• Informe técnico\n• Nube de puntos densa\n• Ortomosaico`;
+  const DEFAULT_ITEM_TEXT = `Levantamiento topográfico georreferenciado de todos los elementos relevantes del terreno mediante sistema GNSS de alta precisión, considerando bordes de calzada, líneas de cierre, líneas de edificación, líneas prediales, postes, cámaras y demás elementos existentes en terreno.\n\nSe considera además postproceso de datos crudos GNSS (GPS) para obtención de coordenadas UTM Datum SIRGAS (WGS84) Huso 19 Sur, vinculadas a punto de control SIRGAS-IGM.\n\nIncluye planificación de vuelo dron, captura aerofotogramétrica y postproceso de información técnica.\n\nEntregables:\n• Plano topográfico\n• Informe técnico\n• Nube de puntos densa\n• Ortomosaico`;
 
   let items = [defaultItem()];
   let editingId = null;
@@ -620,6 +626,7 @@
   let previewZoom = 1;
   let suppressPriceSync = false;
   let editorDirty = false;
+  let savingQuote = false;
 
   function defaultItem(){
     return {name:DEFAULT_ITEM_TEXT, qty:1, price:0, total:0, isDefault:true};
@@ -955,6 +962,10 @@
         <div class="desc"><p>${esc(q.serviceDesc || DEFAULT_SERVICE_DESC).replace(/\n/g,'<br>')}</p></div>
       </div>
       ${previewItemsHTML(quoteItems, q.currency)}
+      ${String(q.notes || '').trim() ? `<div class="pdf-card">
+        <div class="bar blue">Observaciones</div>
+        <div class="desc"><p>${esc(q.notes).replace(/\n/g,'<br>')}</p></div>
+      </div>` : ''}
       <div class="payment">
         <div class="pdf-card">
           <div class="bar blue">Condiciones y datos de pago</div>
@@ -1210,6 +1221,7 @@
 
     let f = editingId ? Number(window.currentFolio || q.folio || 1000) : (window.nextFolio || 1000);
 
+    savingQuote = true;
     try {
       if(!editingId && window.fb?.runTransaction){
         await fb.runTransaction(fb.db, async (t) => {
@@ -1244,6 +1256,10 @@
         }
       }
 
+      // Asegura que el PDF lleve el folio recién guardado (no el siguiente).
+      window.currentFolio = f;
+      document.getElementById('q-ref').value = data.ref;
+
       // AQUÍ ESTABA EL ERROR: antes se pasaba "data" al PDF, y ese objeto podía arrastrar
       // el valor viejo. Ahora el PDF se genera sin quoteOverride: usa currentQuote() vivo,
       // exactamente igual que el preliminar.
@@ -1251,7 +1267,35 @@
     } catch(e) {
       console.error(e);
       alert('Error al procesar la transacción.');
+    } finally {
+      savingQuote = false;
     }
+  }
+
+  // Deja el formulario listo para una cotización nueva, con el próximo folio.
+  // Sin esto, después de guardar, el siguiente "Guardar" sobrescribía la cotización anterior.
+  function newQuote(){
+    editingId = null;
+    editingItemIdx = null;
+    window.currentFolio = null;
+    items = [defaultItem()];
+    document.getElementById('q-date').valueAsDate = new Date();
+    document.getElementById('q-ref').value = 'AER-' + (window.nextFolio || 1000);
+    document.getElementById('q-currency').value = 'CLP';
+    document.getElementById('q-client').value = '';
+    document.getElementById('q-project').value = '';
+    document.getElementById('q-location').value = '';
+    document.getElementById('q-desc').value = DEFAULT_SERVICE_DESC;
+    document.getElementById('i-name').value = DEFAULT_ITEM_TEXT;
+    document.getElementById('i-qty').value = 1;
+    document.getElementById('i-price').value = '';
+    document.getElementById('q-validity').value = '15 días';
+    document.getElementById('q-delivery').value = 'Según coordinación';
+    document.getElementById('q-conditions').value = '50% de anticipo para iniciar los trabajos. 50% contra entrega de antecedentes finales.';
+    document.getElementById('q-notes').value = '';
+    editorDirty = false;
+    navTo('edit');
+    renderPreview();
   }
 
   function fitPreviewToScreen(force=false) {

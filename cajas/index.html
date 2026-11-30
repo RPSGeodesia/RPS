@@ -87,7 +87,8 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
 .savebar label{flex:1 1 220px}
 .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.card .mock{position:relative;height:170px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%, var(--stage-hi), var(--stage-lo));border-bottom:1px solid var(--line)}
+.card .mock::after{content:"";position:absolute;left:22%;right:22%;bottom:16%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);pointer-events:none}
+.card .mock{cursor:grab;position:relative;height:200px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%, var(--stage-hi), var(--stage-lo));border-bottom:1px solid var(--line)}
 .card .body{padding:9px 11px 11px;display:flex;flex-direction:column;gap:6px}
 .card h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
 .card .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -787,7 +788,16 @@ function renderHist(){
       <button type="button" class="mini danger" data-hact="del" data-id="${it.id}">Borrar</button>`;
     body.append(h3,meta,acts);card.append(mock,body);grid.appendChild(card);
     withState(it.s,()=>{const m=buildModel();meta.textContent=new Date(it.date).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'})+' · '+summary(S,m);});
-    jobs.push(()=>withState(it.s,()=>drawRig(rig,mock,buildModel(),{view:{ax:-24,ay:-32,explode:0,zoom:1.7},stack:false})));}
+    const v={ax:-22,ay:-32,explode:0,zoom:1.7,px:0,py:-6};
+    jobs.push(()=>withState(it.s,()=>drawRig(rig,mock,buildModel(),{view:v,stack:false})));
+    let raf=0;const setT=()=>{rig.style.transform=`translate(0px,${v.py}px) rotateX(${v.ax}deg) rotateY(${v.ay}deg)`;};
+    const turn=()=>{v.ay+=0.6;setT();raf=requestAnimationFrame(turn);};
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mock.addEventListener('pointerenter',()=>{if(!reduce&&!raf)raf=requestAnimationFrame(turn);});
+    mock.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);raf=0;});
+    let dr=null;mock.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);raf=0;dr=[e.clientX,e.clientY,v.ax,v.ay];mock.setPointerCapture(e.pointerId);});
+    mock.addEventListener('pointermove',e=>{if(!dr)return;v.ay=dr[3]+(e.clientX-dr[0])*0.5;v.ax=clamp(dr[2]-(e.clientY-dr[1])*0.5,-89,89);setT();});
+    mock.addEventListener('pointerup',()=>dr=null);}
   requestAnimationFrame(()=>jobs.forEach(j=>j()));}
 document.getElementById('histSave').addEventListener('click',()=>{const h=loadHist();const name=(document.getElementById('histName').value.trim()||defaultName());
   h.push({id:Date.now().toString(36),name,date:Date.now(),s:JSON.parse(JSON.stringify(S))});while(h.length>60)h.shift();

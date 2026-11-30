@@ -321,7 +321,7 @@
     .pdf-card-body p { margin: 0 0 1mm; }
 
     .desc, .service-body {
-      padding: 3mm;
+      padding: 4.5mm 3mm 3mm;
       font-size: 8.5pt;
       line-height: 1.4;
       color: #334155;
@@ -1516,7 +1516,7 @@
 
         pdf.roundedRect(ML,pdfY,CW,6,1,1,'F');
         pdf.text(title,ML+3,pdfY+4.2);
-        pdfY+=8;
+        pdfY+=10.5;
       }
 
       function pdfPara(text, size=8.5, lh=4.2, x=ML+3, w=CW-14){
@@ -1534,7 +1534,30 @@
 
       pdfHead();
 
-      const hBox=34, leftW=88, gapBox=6, rx=ML+leftW+gapBox, rw=CW-leftW-gapBox;
+      const leftW=88, gapBox=6, rx=ML+leftW+gapBox, rw=CW-leftW-gapBox;
+      const LH=3.6, labelW=21;
+
+      // Prepara el texto de ambos recuadros antes de dibujar, para calcular el alto necesario
+      // y que nada se cruce ni se salga del recuadro.
+      pdfFont(8,'bold',[22,30,46]);
+      const leftName = pdfLines((c.name||'---').toUpperCase(),leftW-8);
+      pdfFont(7.5,'normal',G);
+      const leftRows = [
+        pdfLines(`RUT: ${c.rut||'—'}`,leftW-8),
+        pdfLines(`Dirección: ${c.address||'—'}`,leftW-8),
+        pdfLines(`Contacto: ${c.phone||c.email||'—'}`,leftW-8)
+      ];
+      const rightRows = [
+        ['Proyecto:',q.project||'Servicio técnico'],
+        ['Ubicación:',q.location||'Por definir'],
+        ['Validez:',q.validity||'15 días'],
+        ['Entrega:',q.delivery||'Según coordinación'],
+        ['Moneda:',q.currency==='UF'?'UF':'Pesos chilenos (CLP)']
+      ].map(([label,val]) => [label, pdfLines(val||'—', rw-labelW-6)]);
+
+      const leftH = 11 + leftName.length*4 + 1.5 + leftRows.reduce((t,r)=>t + r.length*LH + 1.4, 0) + 2;
+      const rightH = 11 + rightRows.reduce((t,[,l])=>t + l.length*LH + 1.4, 0) + 2;
+      const hBox = Math.max(34, leftH, rightH);
 
       ensureSpace(hBox+8);
 
@@ -1555,30 +1578,24 @@
       pdfFont(6.5,'bold',[22,30,46]);
       pdf.text('ANTECEDENTES DEL PROYECTO',rx+3,pdfY+4.2);
 
+      let ly = pdfY+11.5;
       pdfFont(8,'bold',[22,30,46]);
-      pdf.text(pdfLines((c.name||'---').toUpperCase(),leftW-12),ML+3,pdfY+12);
-
+      for(const ln of leftName){ pdf.text(ln,ML+3,ly); ly+=4; }
+      ly += 1.5;
       pdfFont(7.5,'normal',G);
-      pdf.text(`RUT: ${c.rut||'—'}`,ML+3,pdfY+19);
-      pdf.text(pdfLines(`Dirección: ${c.address||'—'}`,leftW-12),ML+3,pdfY+24);
-      pdf.text(pdfLines(`Contacto: ${c.phone||c.email||'—'}`,leftW-12),ML+3,pdfY+30);
-
-      let yy=pdfY+12;
-
-      function rowPDF(label,val){
-        pdfFont(7,'bold',S);
-        pdf.text(label,rx+3,yy);
-
-        pdfFont(7.5,'normal',G);
-        pdf.text(pdfLines(val||'—',rw-34),rx+24,yy);
-        yy+=4.5;
+      for(const rowLines of leftRows){
+        for(const ln of rowLines){ pdf.text(ln,ML+3,ly); ly+=LH; }
+        ly += 1.4;
       }
 
-      rowPDF('Proyecto:',q.project||'Servicio técnico');
-      rowPDF('Ubicación:',q.location||'Por definir');
-      rowPDF('Validez:',q.validity||'15 días');
-      rowPDF('Entrega:',q.delivery||'Según coordinación');
-      rowPDF('Moneda:',q.currency==='UF'?'UF':'Pesos chilenos (CLP)');
+      let yy=pdfY+11.5;
+      for(const [label,lines] of rightRows){
+        pdfFont(7,'bold',S);
+        pdf.text(label,rx+3,yy);
+        pdfFont(7.5,'normal',G);
+        for(const ln of lines){ pdf.text(ln,rx+3+labelW,yy); yy+=LH; }
+        yy += 1.4;
+      }
 
       pdfY+=hBox+6;
 
